@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 星球本体 -->
+    <path
+        android:fillColor="#2E7BFF"
+        android:pathData="M54,26a28,28 0,1 0,0.1 0z" />
+    <!-- 陆地与云带 -->
+    <path
+        android:fillColor="#4ED6C8"
+        android:fillAlpha="0.85"
+        android:pathData="M38,36c7,-4 14,-2 18,2c4,4 10,3 14,7c-3,3 -8,2 -11,5c-4,4 -10,3 -14,0c-3,-2 -7,-1 -9,-5c-2,-3 -1,-7 2,-9z" />
+    <path
+        android:fillColor="#7BE0D4"
+        android:fillAlpha="0.7"
+        android:pathData="M46,58c6,-2 12,1 14,5c2,4 8,5 8,9c-5,3 -11,1 -15,-2c-4,-3 -9,-2 -12,-6c-2,-3 1,-5 5,-6z" />
+    <!-- 环 -->
+    <path
+        android:fillColor="#FFB25B"
+        android:fillAlpha="0.9"
+        android:pathData="M26,62c0,-2 12,-4 28,-4c16,0 28,2 28,4c0,2 -12,4 -28,4c-16,0 -28,-2 -28,-4z" />
+</vector>

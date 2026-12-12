@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>MyWorld Globe</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        #fallback {
+            display: none;
+            position: absolute;
+            inset: 0;
+            color: #5f665d;
+            font: 14px -apple-system, "PingFang SC", sans-serif;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="fallback">当前设备不支持 WebGL，已切换为列表模式。</div>
+<script>
+    window.onerror = function (message, source, line) {
+        console.log('MYW_ERR ' + message + ' @' + source + ':' + line);
+    };
+</script>
+<script type="module" src="./globe.js"></script>
+</body>
+</html>

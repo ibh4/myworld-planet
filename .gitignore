@@ -1,0 +1,24 @@
+# ---- 构建产物 ----
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.iml
+.idea/
+
+# ---- 模型权重（约 1.7 GB，不随仓库分发）----
+# 放到 app/src/main/assets/models/ 后再构建，下载地址见 README「模型文件」一节
+app/src/main/assets/models/
+*.gguf
+
+# ---- 早期视频成品（仓库只保留最终两版）----
+video/MyWorld-万物星球-5分钟演示.mp4
+video/MyWorld-万物星球-产品演示-v1.7.3-1080p.mp4
+
+# ---- 系统文件 ----
+.DS_Store
+Thumbs.db
