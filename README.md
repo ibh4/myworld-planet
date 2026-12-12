@@ -10,9 +10,40 @@
 
 一个本地优先的 Android 应用：导入图片或输入文字，整理为记忆、消费、物品和待办，并在本地 3D 地球上展示有可靠坐标的记录。v1.1.0 新增「人脉」；v1.2.0 扩展到 20 位示例联系人并新增端侧「对话」；v1.3.0 完成浅色纸感主题、逐层返回栈与跨页状态保留，并打通三条连续路径；v1.4.0 新增示例图片识别案例、图片画面/文字记录，以及对话内本地图片模糊检索，并把星球地球卡上移到标题下方；v1.5.0 面向手机使用做整体优化：端侧模型流式输出与随时停止、强制中文输出、精简各页头部、重做「时空记忆」页（吸顶头部/四视图/筛选面板/按日分组），并修正地球光晕越过球体轮廓的问题；v1.5.1 聚焦流畅性与稳定性：图片缩略图内存缓存与按显示尺寸解码、地球 WebView 跨标签保留（切回不再重载）、模型卸载移到后台线程，并完成长时切换/前后台/加载模型后的稳定性回归；v1.6.0 把主模型与视觉投影直接打进 APK（约 1.8 GB），首次启动自动安装到应用私有目录，开箱即可加载使用；v1.7.0 修复首页星球不显示：3D 地球不可用或加载超时时自动降级为平面地图，对话页支持发图并由视觉模型用中文描述，整理结果支持截断补全与强制中文；v1.7.1 把示例图片改为随包内置的真实照片并挂到每条示例事件、地点和物品上（旧版本启动时自动迁移）；v1.7.2 让「对话」真正能记事：识别“记一下 / 提醒我”这类记录请求，在气泡里生成记录卡片（端侧模型优先，失败或未加载时退回本地规则并如实标注），把“明天7点”这类相对时间换算成本机时间，确认保存后写入事件与待办；v1.7.3 针对上一版遗留的工程问题做优化：补上 8 个关联列索引（3000 条记录下时间线查询从 425 ms 降到 3 ms）、修掉并发刷新时旧结果覆盖新结果的竞态、去掉重复的全表查询、消费列表改为懒加载、头像与关系图谱按显示尺寸解码（避免整张 1600px 原图常驻内存），并停止把模型的结构化 JSON 直接铺在对话气泡里。AI 能力均在本机完成，无会员限制。
 
+![万物星球 MyWorld · 项目封面](docs/images/cover-16x9.png)
+
+### 界面一览
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="screenshots/light-home.png" width="230"><br/><sub>星球首页 · 记录落回地球</sub></td>
+    <td align="center" width="33%"><img src="screenshots/light-chat.png" width="230"><br/><sub>对话 · 说一句就记事</sub></td>
+    <td align="center" width="33%"><img src="screenshots/light-record-draft.png" width="230"><br/><sub>记录页 · AI 整理出的草稿</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/light-people.png" width="230"><br/><sub>人脉 · 今天该联系谁</sub></td>
+    <td align="center"><img src="screenshots/people-graph.png" width="230"><br/><sub>关系图谱</sub></td>
+    <td align="center"><img src="screenshots/model-loaded.png" width="230"><br/><sub>端侧模型已加载</sub></td>
+  </tr>
+</table>
+
 ---
 
 ## 一、交付物
+
+```mermaid
+flowchart LR
+  S["源码 app/"] --> A["APK 1.80 GB<br/>含模型"]
+  S --> V["演示视频<br/>深色 / 浅色"]
+  S --> D["文档与讲稿<br/>docs/"]
+  A --> U["装到手机<br/>开箱可用"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class S input
+  class A,U ai
+  class V,D ok
+```
 
 | 项目 | 内容 |
 | --- | --- |
@@ -37,6 +68,21 @@ adb install -r /Users/pwngwc/Apkcode/apk_outputs/MyWorld-万物星球-v1.7.3-deb
 ---
 
 ## 二、构建与本地验证环境
+
+```mermaid
+flowchart LR
+  GD["Gradle 9.5 / AGP 9.3"] --> K["Kotlin + Compose"]
+  ND["NDK 29 / CMake 4.1"] --> L["llama.cpp + mtmd<br/>arm64-v8a"]
+  K --> APK["app-debug.apk"]
+  L --> APK
+  APK --> EMU["Android 15 模拟器<br/>arm64 · 无 GPU"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class GD,ND input
+  class K,L ai
+  class APK,EMU ok
+```
 
 | 项目 | 实际值 |
 | --- | --- |
@@ -146,6 +192,24 @@ export JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.19/libexec/openjdk.jdk/Con
 
 ## 三、功能清单
 
+```mermaid
+flowchart LR
+  IN["一句话 / 一张照片"] --> M["MiniCPM-V 4.7<br/>本机推理"]
+  M --> C["记录卡片 / 草稿"]
+  C --> Q{"你确认吗"}
+  Q -->|保存| DB[("Room 数据库")]
+  Q -->|不保存| X["丢弃草稿"]
+  DB --> T["时间线 · 地球 · 提醒"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef db fill:#E3E1EE,stroke:#A99FC2,color:#3F3560
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class IN input
+  class M,C,Q ai
+  class DB db
+  class T,X ok
+```
+
 | 功能 | 完成状态 | 测试方式 | 实际结果 | 限制 |
 | --- | --- | --- | --- | --- |
 | 中文界面与 7 个底部导航 | 已完成 | 模拟器 UI | 星球/人脉/对话/记忆/记录/意图/我的 | — |
@@ -214,6 +278,20 @@ export JAVA_HOME=/opt/homebrew/Cellar/openjdk@17/17.0.19/libexec/openjdk.jdk/Con
 
 ## 四、模型：MiniCPM-V 4.7 1B（端侧推理已集成）
 
+```mermaid
+flowchart LR
+  A["assets/models<br/>641 MB + 1.03 GB"] --> B["首启复制到<br/>应用私有目录"]
+  B --> C["llama.cpp 加载<br/>上下文 2048"]
+  C --> D["线程按核心频率<br/>只挑性能核"]
+  D --> E["本机推理输出"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class A input
+  class B,C ai
+  class D,E ok
+```
+
 ### 4.1 仓库核验结果
 
 已通过 ModelScope API 核验仓库 `OpenBMB/MiniCPM-V-4.7-1B-gguf` 的当前文件列表（2026-11-30）：
@@ -261,6 +339,22 @@ https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.7-1B-gguf/resolve/master/mmproj
 
 ## 五、隐私与数据
 
+```mermaid
+flowchart LR
+  P["照片 / 文字 / 联系人"] --> L["本机模型推理"]
+  L --> DB[("本地数据库")]
+  DB --> EX["你手动导出 ZIP"]
+  N["清单里没有<br/>INTERNET 权限"] -.-> DB
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef db fill:#E3E1EE,stroke:#A99FC2,color:#3F3560
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class P input
+  class L ai
+  class DB db
+  class EX,N ok
+```
+
 - 应用**不申请 INTERNET 权限**，不上传图片、记录或人脉；APK 权限实测仅 `POST_NOTIFICATIONS` 与 AndroidX 自动生成的动态接收器权限。
 - 不读取短信、通讯录、其他应用内容；不扫描相册，只处理用户主动选择的图片。人脉需手动添加或以示例形式提供。
 - 端侧 MiniCPM-V 通过 llama.cpp + mtmd 在本机加载，模型文件存放在应用私有目录，不经过任何服务器。
@@ -273,6 +367,19 @@ https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.7-1B-gguf/resolve/master/mmproj
 ---
 
 ## 六、第三方资源与许可
+
+```mermaid
+flowchart LR
+  T["Three.js + 地球纹理"] --> V["3D 星球"]
+  C["Compose / Material 3"] --> UI["界面"]
+  L["llama.cpp / mtmd"] --> AI["端侧推理"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ai fill:#EFD3CE,stroke:#C08B82,color:#5E322B
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class T,C input
+  class L ai
+  class V,UI,AI ok
+```
 
 | 资源 | 许可/来源 |
 | --- | --- |
@@ -289,6 +396,19 @@ https://modelscope.cn/models/OpenBMB/MiniCPM-V-4.7-1B-gguf/resolve/master/mmproj
 ---
 
 ## 七、项目结构
+
+```mermaid
+flowchart LR
+  R["MyWorld/"] --> APP["app/src/main"]
+  APP --> K["Kotlin 源码"]
+  APP --> AS["assets<br/>示例照片 · 地球纹理"]
+  R --> DOC["docs/ 文档与讲稿"]
+  R --> VID["video/ 两版成片"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class R input
+  class APP,K,AS,DOC,VID ok
+```
 
 ```text
 MyWorld/
@@ -336,6 +456,17 @@ MyWorld/
 
 ## 八、已知问题
 
+```mermaid
+flowchart LR
+  I1["模拟器无 GPU"] --> S1["一次整理 70–240 秒"]
+  I2["1B 模型容量"] --> S2["复杂票据会漏项"]
+  I3["录屏抓不到 WebView"] --> S3["片中地球为离线渲染"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef warn fill:#F3E3D2,stroke:#C9A177,color:#5A3D1E
+  class I1,I2,I3 input
+  class S1,S2,S3 warn
+```
+
 1. **无真机测试**：当前仅 Android 15 arm64 模拟器验证；真机手势、WebView 地球、触觉与模型性能需在 K70 Pro 复核。模拟器为软件渲染（`swiftshader_indirect`），`gfxinfo` 的绝对帧时间偏高，流畅度结论仅用于前后对比。
 2. **无头模拟器截屏不含 WebView 覆盖层**：地球在截图中为空白；地点卡、聚焦日志与 JS 桥已通过日志验证，真机需复核实际观感。
 3. **共享元素与预测性返回未实现**：当前二级页使用 220ms 横向滑入/淡出 + 可恢复返回栈；照片从缩略图展开、侧滑手势跟随尚未接入。系统返回键逐层返回已实测。
@@ -353,6 +484,17 @@ MyWorld/
 ---
 
 ## 九、后续优化建议
+
+```mermaid
+flowchart LR
+  A["更小的视觉投影"] --> B["首启更快 · APK 更小"]
+  C["JSON 用 grammar 约束"] --> D["少重试 · 更稳"]
+  E["真机评测矩阵"] --> F["给出分档耗时"]
+  classDef input fill:#F7E6C4,stroke:#C9A45C,color:#4A3722
+  classDef ok fill:#DCEAE6,stroke:#8FBDB2,color:#1B4640
+  class A,C,E input
+  class B,D,F ok
+```
 
 1. 在 arm64 真机（K70 Pro）复测：冷启动、列表滑动帧时间、地球返回速度、模型加载/推理耗时、峰值内存、发热、触觉与通知弹出。
 2. 接入照片共享元素转场与 Predictive Back 手势跟随；为意图完成增加删除线停留与撤销。
